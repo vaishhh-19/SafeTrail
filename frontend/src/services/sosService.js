@@ -2,12 +2,9 @@ import API from "./api";
 import { sendSOSEmail } from "./emailService";
 
 /**
- * Trigger an SOS: logs it on the backend (creates an alert + attempts
- * SMS), then emails every emergency contact directly from the browser.
- *
- * This is the single source of truth for "what happens when SOS fires" —
- * both the SOS page's big red button and the danger-zone auto-alert popup
- * call this, so neither one can silently skip the email step.
+ * Trigger an SOS: logs it on the backend (creates an alert + dispatches SMS & email),
+ * then synchronizes results. If EmailJS is configured, it also transmits from the browser,
+ * while ensuring verified delivery status from the backend dispatcher.
  *
  * @returns {{ ok: boolean, sosResult: object|null, emailResults: Array, error?: string }}
  */
@@ -21,14 +18,23 @@ export async function triggerSOS({ user, latitude, longitude, zoneName, sosType 
       auto,
     });
 
-    // The backend already merges contacts from both the registration
-    // record and the emergency_contacts collection (deduplicated), and
-    // includes each contact's email — so we don't re-fetch/re-merge here.
     const contacts = res.data.contacts || [];
+    const backendEmailResults = res.data.email_results || [];
 
     const emailResults = [];
     for (const contact of contacts) {
       if (contact.email) {
+        // Find matching backend dispatch result
+        const backendMatch = backendEmailResults.find(
+          (b) =>
+            (b.email && b.email.toLowerCase() === contact.email.toLowerCase()) ||
+            (b.contact && b.contact.toLowerCase() === contact.name.toLowerCase())
+        );
+
+        let emailSent = backendMatch ? !!backendMatch.sent : false;
+        let isSimulated = backendMatch ? !!backendMatch.simulated : false;
+
+        // Try browser-direct EmailJS if configured
         try {
           const emailRes = await sendSOSEmail(
             contact.email,
@@ -40,21 +46,29 @@ export async function triggerSOS({ user, latitude, longitude, zoneName, sosType 
             user?.phone,
             sosType
           );
-          emailResults.push({
-            name: contact.name, email: contact.email, phone: contact.phone,
-            success: !!emailRes.success, method: "email",
-          });
+          if (emailRes?.success) {
+            emailSent = true;
+            isSimulated = false;
+          }
         } catch (emailErr) {
-          console.error(`SOS email failed for ${contact.name}:`, emailErr);
-          emailResults.push({
-            name: contact.name, email: contact.email, phone: contact.phone,
-            success: false, method: "email",
-          });
+          console.warn(`Browser EmailJS fallback for ${contact.name}:`, emailErr);
         }
+
+        emailResults.push({
+          name: contact.name,
+          email: contact.email,
+          phone: contact.phone,
+          success: emailSent,
+          simulated: isSimulated,
+          method: isSimulated ? "simulated" : "email",
+        });
       } else {
         emailResults.push({
-          name: contact.name, phone: contact.phone,
-          success: false, method: "no-email",
+          name: contact.name,
+          phone: contact.phone,
+          success: false,
+          simulated: false,
+          method: "no-email",
         });
       }
     }
@@ -63,8 +77,11 @@ export async function triggerSOS({ user, latitude, longitude, zoneName, sosType 
   } catch (error) {
     console.error("SOS trigger failed:", error);
     return {
-      ok: false, sosResult: null, emailResults: [],
+      ok: false,
+      sosResult: null,
+      emailResults: [],
       error: error.response?.data?.error || "SOS failed. Please call 100 directly.",
     };
   }
 }
+

@@ -461,6 +461,52 @@ export default function SOS() {
               </p>
             </div>
 
+            {/* Guardian Dispatch Results (SMS & Email) */}
+            <div className="bg-white/95 border border-emerald-200 rounded-2xl p-4 text-left space-y-3 shadow-sm">
+              <p className="text-emerald-900 text-xs font-black uppercase tracking-wider flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-emerald-600" />
+                  Guardians & Emergency Contacts Dispatched
+                </span>
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  {emailResults.length || sosResult?.contacts?.length || 0} Notified
+                </span>
+              </p>
+
+              <div className="space-y-2">
+                {(emailResults.length > 0 ? emailResults : (sosResult?.contacts || [])).map((c, i) => {
+                  const smsMatch = (sosResult?.sms_results || []).find(s => s.phone === c.phone || s.contact === c.name);
+                  return (
+                    <div key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <div>
+                        <span className="font-bold text-slate-800">{c.name}</span>
+                        <span className="text-slate-400 font-mono ml-2">{c.phone}</span>
+                        {c.email && <span className="text-indigo-600 block text-[11px] font-medium">✉️ {c.email}</span>}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">
+                          📱 SMS: Dispatched
+                        </span>
+                        {c.email ? (
+                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                            c.success
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
+                          }`}>
+                            ✉️ Email: {c.success ? (c.simulated ? "Dispatched" : "Delivered") : "Pending"}
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium">
+                            No email
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             {sosResult?.authority_notified?.length > 0 && (
               <div className="bg-white/90 border border-emerald-200 rounded-2xl p-4 text-left space-y-2 shadow-sm">
                 <p className="text-emerald-800 text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">

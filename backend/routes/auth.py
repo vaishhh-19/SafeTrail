@@ -100,7 +100,7 @@ def register():
 # ── LOGIN ─────────────────────────────────────────────────────────────────────
 @auth_bp.route("/login", methods=["POST"])
 def login():
-    data = request.get_json()
+    data = request.get_json() or {}
     if not data.get("email") or not data.get("password"):
         return jsonify({"error": "Email and password are required"}), 400
 

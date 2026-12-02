@@ -223,7 +223,17 @@ def sos():
             email_results.append({
                 "contact": contact["name"],
                 "email": contact["email"],
-                "sent": email.get("success", False)
+                "sent": email.get("success", False),
+                "simulated": email.get("simulated", False),
+                "message": email.get("message", "")
+            })
+        else:
+            email_results.append({
+                "contact": contact["name"],
+                "email": "",
+                "sent": False,
+                "simulated": False,
+                "message": "No email on file"
             })
 
     maps_link = f"https://maps.google.com/?q={lat},{lon}"

@@ -27,10 +27,11 @@ export async function sendSOSEmail(contactEmail, contactName, userName,
       templateParams,
       PUBLIC_KEY
     );
-    console.log("✅ SOS Email sent:", result.status);
-    return { success: true, status: result.status };
+    console.log("✅ Client EmailJS delivered:", result.status);
+    return { success: true, status: result.status, method: "emailjs" };
   } catch (error) {
-    console.error("❌ Email failed:", error);
-    return { success: false, error: error.text };
+    // If EmailJS service ID is expired or offline, log warning and let backend dispatch take precedence
+    console.warn("Client EmailJS unavailable (using backend dispatch):", error?.text || error?.message || error);
+    return { success: false, error: error?.text || error?.message, method: "emailjs" };
   }
-}
+}

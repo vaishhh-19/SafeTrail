@@ -30,7 +30,11 @@ export default function Login() {
       login(res.data.token, res.data.user);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.error || "Login failed. Try again.");
+      if (!err.response) {
+        setError("Cannot connect to the SafeTrail backend server (http://localhost:5000). Please ensure the backend is running.");
+      } else {
+        setError(err.response?.data?.error || "Login failed. Try again.");
+      }
     } finally {
       setLoading(false);
     }

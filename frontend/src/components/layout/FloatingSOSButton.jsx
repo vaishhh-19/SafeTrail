@@ -59,12 +59,13 @@ export default function FloatingSOSButton() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Emergency SOS"
-          className="sos-fab fixed bottom-6 right-6 z-40 w-16 h-16 rounded-full bg-gradient-to-br from-red-500 via-rose-600 to-red-700 hover:from-red-600 hover:to-rose-800
-            text-white shadow-2xl shadow-rose-600/50 flex flex-col items-center justify-center gap-0.5 border-4 border-white
-            transition-transform hover:scale-110 active:scale-95 shimmer-sweep"
+          style={{ position: "fixed" }}
+          className="sos-fab !fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 w-20 h-20 sm:w-[84px] sm:h-[84px] rounded-full bg-gradient-to-br from-red-500 via-rose-600 to-red-700 hover:from-red-600 hover:to-rose-800
+            text-white shadow-[0_10px_35px_rgba(225,29,72,0.6)] flex flex-col items-center justify-center gap-1 border-4 border-white
+            transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ring-4 ring-rose-500/20"
         >
-          <Phone className="w-5 h-5 animate-pulse" />
-          <span className="text-[10px] font-black tracking-wider leading-none">SOS</span>
+          <Phone className="w-7 h-7 sm:w-8 sm:h-8 animate-pulse text-white drop-shadow-sm" />
+          <span className="text-xs sm:text-[13px] font-black tracking-widest leading-none drop-shadow-sm">SOS</span>
         </button>
       )}
 

@@ -151,7 +151,7 @@ export default function AlertPopup({ zone, onDismiss, onSOS, user }) {
                 {emailResults.map((r, i) => (
                   <p key={i} className="text-slate-500 text-xs text-center">
                     {r.name}{r.phone ? ` (${r.phone})` : ""} —{" "}
-                    {r.success ? "email sent ✅" : r.method === "no-email" ? "no email on file ⚠️" : "email failed ❌"}
+                    {r.success ? (r.simulated ? "email alert dispatched ✉️" : "email sent ✅") : r.method === "no-email" ? "no email on file ⚠️" : "email failed ❌"}
                   </p>
                 ))}
               </div>

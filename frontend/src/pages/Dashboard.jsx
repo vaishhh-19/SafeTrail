@@ -163,15 +163,15 @@ export default function Dashboard() {
 
           <Link
             to="/sos"
-            className="p-4 rounded-3xl bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-lg shadow-rose-500/30 hover:shadow-rose-500/50 hover:-translate-y-1 transition-all group"
+            className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-rose-500 via-rose-600 to-red-600 text-white shadow-xl shadow-rose-500/35 hover:shadow-rose-500/50 hover:-translate-y-1 transition-all group relative overflow-hidden border border-white/20"
           >
-            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+            <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-inner">
               <Phone className="w-5 h-5 text-white animate-pulse" />
             </div>
-            <p className="font-extrabold text-sm sm:text-base">SOS Panic Trigger</p>
-            <p className="text-white/80 text-xs mt-0.5 flex items-center justify-between">
+            <p className="font-extrabold text-sm sm:text-base leading-snug">SOS Panic Trigger</p>
+            <p className="text-white/90 text-xs mt-1 flex items-center justify-between font-medium">
               <span>Instant Broadcast</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform shrink-0" />
             </p>
           </Link>
 
